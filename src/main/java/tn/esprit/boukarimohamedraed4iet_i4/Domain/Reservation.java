@@ -30,7 +30,7 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private StatutReservation statut;
 
-    @JsonBackReference
+    @JsonBackReference("client-reservations")
     @ManyToOne(fetch = FetchType.LAZY)
     @ToString.Exclude
     private Client client;
@@ -39,7 +39,7 @@ public class Reservation {
     @ToString.Exclude
     private Vehicule vehicule;
 
-    @JsonManagedReference
+    @JsonManagedReference("reservation-contrat")
     @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Contrat contrat;

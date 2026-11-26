@@ -12,9 +12,16 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.boukarimohamedraed4iet_i4.Domain.CategorieVehicule;
 import tn.esprit.boukarimohamedraed4iet_i4.Domain.Vehicule;
 import tn.esprit.boukarimohamedraed4iet_i4.Services.IVehiculeServices;
+import tn.esprit.boukarimohamedraed4iet_i4.WebController.dto.VehiculeDTO;
+import tn.esprit.boukarimohamedraed4iet_i4.WebController.dto.VehiculeMapper;
+
+import java.math.BigDecimal;
+import java.util.List;
 @Tag(name="Vehicule Management", description="Gestion: vehicule")
 @RestController
 @RequestMapping("vehicules")
@@ -23,18 +30,18 @@ public class VehiculeRestController {
     private final IVehiculeServices iVehiculeServices;
 
     @PostMapping("add")
-    public Vehicule create(@RequestBody Vehicule vehicule) {
-        return iVehiculeServices.add(vehicule);
+    public VehiculeDTO create(@RequestBody Vehicule vehicule) {
+        return VehiculeMapper.toDto(iVehiculeServices.add(vehicule));
     }
 
     @GetMapping("get/{id}")
-    public Vehicule getById(@PathVariable long id) {
-        return iVehiculeServices.getById(id);
+    public VehiculeDTO getById(@PathVariable long id) {
+        return VehiculeMapper.toDto(iVehiculeServices.getById(id));
     }
 
     @PutMapping("update")
-    public Vehicule update(@RequestBody Vehicule vehicule) {
-        return iVehiculeServices.update(vehicule);
+    public VehiculeDTO update(@RequestBody Vehicule vehicule) {
+        return VehiculeMapper.toDto(iVehiculeServices.update(vehicule));
     }
 
     @DeleteMapping("delete/{id}")
@@ -43,23 +50,43 @@ public class VehiculeRestController {
     }
 
     @GetMapping("all")
-    public java.util.List<Vehicule> findAll() {
-        return iVehiculeServices.findAll();
+    public List<VehiculeDTO> findAll() {
+        return iVehiculeServices.findAll().stream()
+                .map(VehiculeMapper::toDto)
+                .toList();
+    }
+
+    @GetMapping("bycategory/{categorie}")
+    public List<VehiculeDTO> findByCategorie(@PathVariable CategorieVehicule categorie) {
+        return iVehiculeServices.getAllByCategorie(categorie).stream()
+                .map(VehiculeMapper::toDto)
+                .toList();
+    }
+
+    @GetMapping("bycategory/{categorie}/tarif")
+    public List<VehiculeDTO> findByCategorieAndTarifJournalier(
+            @PathVariable CategorieVehicule categorie,
+            @RequestParam BigDecimal min,
+            @RequestParam BigDecimal max
+    ) {
+        return iVehiculeServices.getAllByCategorieAndTarifJournalierBetween(categorie, min, max).stream()
+                .map(VehiculeMapper::toDto)
+                .toList();
     }
 
     @PutMapping("assign/{vehiculeId}/to/{agenceId}")
-    public Vehicule assignToAgence(@PathVariable Long vehiculeId, @PathVariable Long agenceId) {
-        return iVehiculeServices.assignToAgence(vehiculeId, agenceId);
+    public VehiculeDTO assignToAgence(@PathVariable Long vehiculeId, @PathVariable Long agenceId) {
+        return VehiculeMapper.toDto(iVehiculeServices.assignToAgence(vehiculeId, agenceId));
     }
 
     @PutMapping("unassign/{vehiculeId}/from/agence")
-    public Vehicule unassignFromAgence(@PathVariable Long vehiculeId) {
-        return iVehiculeServices.unassignFromAgence(vehiculeId);
+    public VehiculeDTO unassignFromAgence(@PathVariable Long vehiculeId) {
+        return VehiculeMapper.toDto(iVehiculeServices.unassignFromAgence(vehiculeId));
     }
 
     @PutMapping("assign/{vehiculeId}/to/equipement/{equipementId}")
-    public Vehicule assignToEquipement(@PathVariable Long vehiculeId, @PathVariable Long equipementId) {
-        return iVehiculeServices.assignToEquipement(vehiculeId, equipementId);
+    public VehiculeDTO assignToEquipement(@PathVariable Long vehiculeId, @PathVariable Long equipementId) {
+        return VehiculeMapper.toDto(iVehiculeServices.assignToEquipement(vehiculeId, equipementId));
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -69,7 +96,9 @@ public class VehiculeRestController {
     }
 
     @PutMapping("unassign/{vehiculeId}/from/equipement/{equipementId}")
-    public Vehicule unassignFromEquipement(@PathVariable Long vehiculeId, @PathVariable Long equipementId) {
-        return iVehiculeServices.unassignFromEquipement(vehiculeId, equipementId);
+    public VehiculeDTO unassignFromEquipement(@PathVariable Long vehiculeId, @PathVariable Long equipementId) {
+        return VehiculeMapper.toDto(iVehiculeServices.unassignFromEquipement(vehiculeId, equipementId));
     }
+
+
 }

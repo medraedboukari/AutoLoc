@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import tn.esprit.boukarimohamedraed4iet_i4.Domain.Agence;
+import tn.esprit.boukarimohamedraed4iet_i4.Domain.CategorieVehicule;
 import tn.esprit.boukarimohamedraed4iet_i4.Domain.Equipement;
 import tn.esprit.boukarimohamedraed4iet_i4.Domain.Vehicule;
 import tn.esprit.boukarimohamedraed4iet_i4.Repository.IAgenceRepository;
@@ -12,6 +13,7 @@ import tn.esprit.boukarimohamedraed4iet_i4.Repository.IEquipementRepository;
 import tn.esprit.boukarimohamedraed4iet_i4.Repository.IVehiculeRepository;
 import tn.esprit.boukarimohamedraed4iet_i4.Services.IVehiculeServices;
 
+import java.math.BigDecimal;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
@@ -85,6 +87,16 @@ public class VehiculeServiceImpl implements IVehiculeServices {
 
         vehicule.getEquipements().remove(equipement);
         return iVehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public List<Vehicule> getAllByCategorie(CategorieVehicule categorie) {
+        return iVehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    public List<Vehicule> getAllByCategorieAndTarifJournalierBetween(CategorieVehicule categorie, BigDecimal min, BigDecimal max) {
+        return iVehiculeRepository.findByCategorieAndTarifJournalierBetween(categorie, min, max);
     }
 }
 

@@ -31,7 +31,7 @@ public class Paiement {
     private ModePaiement modePaiement;
 
 
-    @JsonBackReference
+    @JsonBackReference("contrat-paiements")
     @ManyToOne(fetch = FetchType.LAZY)
     @ToString.Exclude
     private Contrat contrat;

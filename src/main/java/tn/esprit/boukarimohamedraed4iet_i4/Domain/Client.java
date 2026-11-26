@@ -31,7 +31,7 @@ public class Client {
     private String numPermis;
     private java.time.LocalDate dateInscription;
 
-    @JsonManagedReference
+    @JsonManagedReference("client-reservations")
     @OneToMany(mappedBy = "client", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @ToString.Exclude
     private List<Reservation> reservations = new ArrayList<>();

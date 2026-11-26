@@ -31,12 +31,12 @@ public class Contrat {
     private BigDecimal montantTotal;
     private boolean valide;
 
-    @JsonBackReference
+    @JsonBackReference("reservation-contrat")
     @OneToOne(fetch = FetchType.LAZY)
     @ToString.Exclude
     private Reservation reservation;
 
-    @JsonManagedReference
+    @JsonManagedReference("contrat-paiements")
     @OneToMany(mappedBy = "contrat", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
     @ToString.Exclude

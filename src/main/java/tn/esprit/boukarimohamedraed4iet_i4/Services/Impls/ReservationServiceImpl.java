@@ -7,6 +7,7 @@ import tn.esprit.boukarimohamedraed4iet_i4.Domain.Reservation;
 import tn.esprit.boukarimohamedraed4iet_i4.Repository.IReservationRepository;
 import tn.esprit.boukarimohamedraed4iet_i4.Services.IReservationServices;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -38,5 +39,15 @@ public class ReservationServiceImpl implements IReservationServices {
     @Override
     public List<Reservation> findAll() {
         return repository.findAll();
+    }
+
+    @Override
+    public List<Reservation> findByClientEmail(String clientEmail) {
+        return repository.findByClient_email(clientEmail);
+    }
+
+    @Override
+    public List<Reservation> afficherReservationParDate(LocalDate date) {
+        return repository.afficherReservationParDate(date);
     }
 }
