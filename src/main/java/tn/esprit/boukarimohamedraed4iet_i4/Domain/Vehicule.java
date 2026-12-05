@@ -54,6 +54,12 @@ public class Vehicule {
     private Set<Equipement> equipements = new HashSet<>();
 
     @JsonIgnore
+    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    @ToString.Exclude
+    private List<Reservation> reservations = new ArrayList<>();
+
+    @JsonIgnore
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     @ToString.Exclude
