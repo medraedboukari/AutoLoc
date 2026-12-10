@@ -1,6 +1,8 @@
 package tn.esprit.boukarimohamedraed4iet_i4.Services.Impls;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import tn.esprit.boukarimohamedraed4iet_i4.Domain.Agence;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.time.LocalDate;
 @Service
 @RequiredArgsConstructor
+@Slf4j
 
 public class VehiculeServiceImpl implements IVehiculeServices {
     private final IVehiculeRepository iVehiculeRepository;
@@ -51,7 +54,9 @@ public class VehiculeServiceImpl implements IVehiculeServices {
     }
 
     @Override
-    public List<Vehicule> findAll() { return iVehiculeRepository.findAll(); }
+    public List<Vehicule> findAll() {
+        return iVehiculeRepository.findAll();
+    }
 
     @Override
     @Transactional
@@ -125,25 +130,120 @@ public class VehiculeServiceImpl implements IVehiculeServices {
         return vehiculeMapper.toDto(iVehiculeRepository.save(vehicule));
     }
 
-    @Override @Transactional(readOnly = true)
-    public List<VehiculeResumeDTO> findAllResumes() { return vehiculeMapper.toResumeDtoList(iVehiculeRepository.findAll()); }
-    private List<VehiculeResumeDTO> resumes(List<Vehicule> vehicules) { return vehiculeMapper.toResumeDtoList(vehicules); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByMarque(String marque) { return resumes(iVehiculeRepository.findByMarque(marque)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByCategorieAndStatut(CategorieVehicule categorie, StatutVehicule statut) { return resumes(iVehiculeRepository.findByCategorieAndStatut(categorie, statut)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByTarif(BigDecimal min, BigDecimal max) { return resumes(iVehiculeRepository.findByTarifJournalierBetweenOrderByTarifJournalierAsc(min, max)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByModele(String motCle) { return resumes(iVehiculeRepository.findByModeleContainingIgnoreCase(motCle)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByCategories(List<CategorieVehicule> categories) { return resumes(iVehiculeRepository.findByCategorieIn(categories)); }
-    @Override public boolean immatriculationExiste(String immatriculation) { return iVehiculeRepository.existsByImmatriculation(immatriculation); }
-    @Override public long compterParStatut(StatutVehicule statut) { return iVehiculeRepository.countByStatut(statut); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findTroisMoinsChers() { return resumes(iVehiculeRepository.findTop3ByOrderByTarifJournalierAsc()); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByAgence(Long agenceId) { return resumes(iVehiculeRepository.findByAgence_IdAgence(agenceId)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findSansAgence() { return resumes(iVehiculeRepository.findByAgenceIsNull()); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByVilleAgence(String ville) { return resumes(iVehiculeRepository.findByVilleAgence(ville)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findByEquipement(String libelle) { return resumes(iVehiculeRepository.findByEquipement(libelle)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n) { return resumes(iVehiculeRepository.findAvecAuMoinsNEquipements(n)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findReservesParClient(Long clientId) { return resumes(iVehiculeRepository.findReservesParClient(clientId)); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findJamaisReserves() { return resumes(iVehiculeRepository.findJamaisReserves()); }
-    @Override @Transactional(readOnly = true) public List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date) { return resumes(iVehiculeRepository.findEnMaintenanceLe(date)); }
-    @Override @Transactional(readOnly = true) public List<NbVehiculesAgenceDTO> compterParAgence() { return iVehiculeRepository.compterParAgence(); }
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAllResumes() {
+        return vehiculeMapper.toResumeDtoList(iVehiculeRepository.findAll());
+    }
+
+    private List<VehiculeResumeDTO> resumes(List<Vehicule> vehicules) {
+        return vehiculeMapper.toResumeDtoList(vehicules);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByMarque(String marque) {
+        return resumes(iVehiculeRepository.findByMarque(marque));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategorieAndStatut(CategorieVehicule categorie, StatutVehicule statut) {
+        return resumes(iVehiculeRepository.findByCategorieAndStatut(categorie, statut));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByTarif(BigDecimal min, BigDecimal max) {
+        return resumes(iVehiculeRepository.findByTarifJournalierBetweenOrderByTarifJournalierAsc(min, max));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByModele(String motCle) {
+        return resumes(iVehiculeRepository.findByModeleContainingIgnoreCase(motCle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategories(List<CategorieVehicule> categories) {
+        return resumes(iVehiculeRepository.findByCategorieIn(categories));
+    }
+
+    @Override
+    public boolean immatriculationExiste(String immatriculation) {
+        return iVehiculeRepository.existsByImmatriculation(immatriculation);
+    }
+
+    @Override
+    public long compterParStatut(StatutVehicule statut) {
+        return iVehiculeRepository.countByStatut(statut);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findTroisMoinsChers() {
+        return resumes(iVehiculeRepository.findTop3ByOrderByTarifJournalierAsc());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByAgence(Long agenceId) {
+        return resumes(iVehiculeRepository.findByAgence_IdAgence(agenceId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findSansAgence() {
+        return resumes(iVehiculeRepository.findByAgenceIsNull());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByVilleAgence(String ville) {
+        return resumes(iVehiculeRepository.findByVilleAgence(ville));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByEquipement(String libelle) {
+        return resumes(iVehiculeRepository.findByEquipement(libelle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n) {
+        return resumes(iVehiculeRepository.findAvecAuMoinsNEquipements(n));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findReservesParClient(Long clientId) {
+        return resumes(iVehiculeRepository.findReservesParClient(clientId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return resumes(iVehiculeRepository.findJamaisReserves());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date) {
+        return resumes(iVehiculeRepository.findEnMaintenanceLe(date));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return iVehiculeRepository.compterParAgence();
+    }
+
+    @Scheduled(cron =  "* * * * * *") // Exécuter toutes les minutes
+    @Override
+    public void Alert() {
+        log.info("Boukari Mohamed Raed");
+    }
 }
 
